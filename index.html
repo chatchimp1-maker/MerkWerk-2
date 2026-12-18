@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+<meta charset="utf-8">
+<title>Knowie</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Knowie">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14171c">
+<link rel="apple-touch-icon" id="ico" href="">
+<style>
+:root{--dot:rgba(255,255,255,.11);--tx:#eef0f4;--mut:#9aa3b2;--glass:rgba(32,36,46,.62);--bd:rgba(255,255,255,.14);--ac:#7c8cff;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+html:not(.dark){--dot:rgba(0,0,0,.14);--tx:#1c1c1e;--mut:#6b7280;--glass:rgba(255,255,255,.72);--bd:rgba(0,0,0,.1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#14171c;font:15px -apple-system,system-ui,sans-serif;color:var(--tx);overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+html:not(.dark),html:not(.dark) body{background:#f6f3ea}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.g{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--bd);border-radius:18px;color:var(--tx)}
+.b{background:none;border:0;color:inherit;font:inherit;padding:8px 10px;border-radius:12px;min-width:38px;height:38px;cursor:pointer}
+.b.on{background:var(--ac);color:#fff}
+#top{position:fixed;left:8px;right:8px;top:calc(var(--sat) + 8px);display:flex;justify-content:space-between;gap:6px;z-index:5}
+#top .g{display:flex;align-items:center;padding:3px}
+#brd{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:48%;font-weight:600}
+#sub{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--sat) + 62px);max-width:92%;padding:8px 14px;font-size:14px;z-index:4;text-align:center;display:none}
+#bot{position:fixed;left:8px;right:8px;bottom:calc(var(--sab) + 8px);z-index:5;display:flex;flex-direction:column;gap:6px;max-width:760px;margin:auto}
+#chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;padding:7px 12px;border-radius:99px;font-size:13px;border:1px solid var(--bd);background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:var(--tx);cursor:pointer}
+#bar{display:flex;align-items:center;padding:4px;gap:2px}
+#q{flex:1;min-width:0;background:none;border:0;outline:0;color:inherit;font:inherit;font-size:16px;padding:8px;-webkit-user-select:text;user-select:text}
+#q::placeholder{color:var(--mut)}
+#pop{padding:10px;display:none;flex-direction:column;gap:10px}
+#pop.open{display:flex}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--bd);cursor:pointer}
+.sw.on{outline:2px solid var(--ac);outline-offset:2px}
+.sw.auto{background:linear-gradient(135deg,#fff 50%,#222 50%)}
+#dr{position:fixed;top:calc(var(--sat) + 8px);bottom:calc(var(--sab) + 8px);left:8px;width:min(320px,86vw);z-index:8;padding:12px;display:flex;flex-direction:column;gap:8px;transform:translateX(-110%);transition:transform .25s}
+#dr.open{transform:none}
+#dr input{width:100%;padding:9px 10px;border-radius:12px;border:1px solid var(--bd);background:transparent;color:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
+#bl{flex:1;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.bi{display:flex;align-items:center;padding:8px 10px;border-radius:12px;cursor:pointer;gap:6px}
+.bi.on{background:rgba(124,140,255,.25)}.bi span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bi small{color:var(--mut)}
+dialog{border:1px solid var(--bd);border-radius:20px;background:var(--glass);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);color:var(--tx);width:min(380px,92vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog input{width:100%;padding:10px;margin:6px 0 12px;border-radius:12px;border:1px solid var(--bd);background:transparent;color:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
+#toast{position:fixed;left:50%;top:calc(var(--sat) + 70px);transform:translateX(-50%);z-index:20;padding:10px 16px;font-size:14px;display:none;max-width:90%;text-align:center}
+
+/* ---------- Knowie Lernstudio: zusätzliche Funktionen ---------- */
+#learnPanel{position:fixed;inset:calc(var(--sat) + 8px) 8px calc(var(--sab) + 8px);z-index:10;display:none;flex-direction:column;gap:12px;padding:14px;overflow:hidden;background:var(--glass)}
+#learnPanel.open{display:flex}
+.learn-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+.learn-head h2{font-size:20px;margin:0}.learn-head p{margin:4px 0 0;color:var(--mut);font-size:13px}
+#learnTabs{display:flex;gap:6px;overflow-x:auto;flex:none;padding:2px 1px 7px;scrollbar-width:thin}
+.learn-tab{flex:none;border:1px solid var(--bd);background:transparent;color:inherit;border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}
+.learn-tab.active{background:var(--ac);border-color:var(--ac);color:#fff}
+#learnBody{overflow:auto;min-height:0;flex:1;padding:1px 2px 10px;-webkit-overflow-scrolling:touch}
+.learn-view{display:none}.learn-view.active{display:block}
+.learn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.learn-card{border:1px solid var(--bd);background:rgba(127,127,127,.055);border-radius:16px;padding:14px;min-width:0}
+.learn-card h3{margin:0 0 7px;font-size:16px}.learn-card p{color:var(--mut);margin:5px 0 12px;line-height:1.45;font-size:13px}
+.learn-card.full{grid-column:1/-1}
+.learn-label{display:block;font-size:13px;color:var(--mut);margin:10px 0 5px}
+.learn-input,.learn-textarea,.learn-select{width:100%;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.08);color:var(--tx);font:inherit;font-size:14px;outline:none;-webkit-user-select:text;user-select:text}
+html:not(.dark) .learn-input,html:not(.dark) .learn-textarea,html:not(.dark) .learn-select{background:rgba(255,255,255,.55)}
+.learn-textarea{min-height:112px;resize:vertical;line-height:1.45}.learn-textarea.large{min-height:170px}
+.learn-file{display:block;width:100%;padding:10px;border:1px dashed var(--bd);border-radius:12px;color:var(--mut);font-size:13px}
+.learn-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.learn-action{border:1px solid var(--bd);background:rgba(127,127,127,.1);color:inherit;border-radius:11px;padding:9px 12px;font:inherit;font-size:13px;cursor:pointer}
+.learn-action.primary{background:var(--ac);border-color:var(--ac);color:white}.learn-action:disabled{opacity:.55;cursor:wait}
+.learn-output{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;border:1px solid var(--bd);border-radius:13px;padding:12px;background:rgba(127,127,127,.07);min-height:54px;font-size:14px}
+.learn-output:empty{display:none}
+.learn-note{font-size:12px!important;color:var(--mut)!important;margin:8px 0 0!important;line-height:1.45}
+.learn-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.learn-list-item{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--bd);border-radius:12px;padding:9px 11px;font-size:13px;min-width:0}
+.learn-list-item span{min-width:0;overflow-wrap:anywhere}
+.learn-flashcard{border:1px solid var(--bd);border-radius:18px;min-height:190px;padding:24px;display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(127,127,127,.08);font-size:20px;font-weight:600;line-height:1.5;cursor:pointer;white-space:pre-wrap;overflow-wrap:anywhere}
+.learn-muted{color:var(--mut);font-size:13px}
+.learn-chat{display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow:auto;margin:10px 0}
+.learn-chat-msg{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--bd);border-radius:13px;padding:10px 12px;line-height:1.45;font-size:13px}
+.learn-chat-msg.user{align-self:flex-end;background:rgba(124,140,255,.16);max-width:90%}.learn-chat-msg.ai{align-self:stretch}
+.learn-quiz-q{border:1px solid var(--bd);border-radius:13px;padding:12px;margin:8px 0}.learn-quiz-q strong{display:block;margin-bottom:8px}
+.learn-quiz-q label{display:block;font-size:13px;padding:5px 0;cursor:pointer}.learn-quiz-q details{margin-top:8px;color:var(--mut);font-size:13px}
+@media(max-width:680px){#learnPanel{inset:calc(var(--sat) + 4px) 4px calc(var(--sab) + 4px);padding:11px;border-radius:15px}.learn-grid{grid-template-columns:1fr}.learn-card.full{grid-column:auto}.learn-head h2{font-size:18px}#learnTabs{margin-right:-3px}}
+
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="top">
+ <div class="g"><button class="b" id="brd">Your Boards ▾</button><button class="b" id="learnOpen" title="Lernstudio öffnen" aria-label="Lernstudio öffnen">✦</button></div>
+ <div class="g">
+  <button class="b" id="pl" title="Play/Pause">▶</button>
+  <button class="b" id="snd" title="Ton">🔊</button>
+  <button class="b" id="spd" title="Tempo">1x</button>
+  <button class="b" id="fol" title="Follow">◎</button>
+  <button class="b" id="set" title="Einstellungen">⚙</button>
+ </div>
+</div>
+<div id="sub" class="g"></div>
+<div id="toast" class="g"></div>
+<aside id="dr" class="g">
+ <b>Your Boards</b>
+ <input id="sq" placeholder="Boards suchen…">
+ <div class="row"><button class="b on" id="nb">＋ Neues Board</button><button class="b g" id="png">PNG</button><button class="b g" id="pdf">Download as PDF</button></div>
+ <div id="bl"></div>
+</aside>
+<div id="bot">
+ <div id="chips"></div>
+ <div id="pop" class="g">
+  <div class="row" id="tools">
+   <button class="b" data-t="pen">✏️ Stift</button><button class="b" data-t="text">T Text</button><button class="b" data-t="eraser">⌫ Radierer</button>
+   <button class="b g" id="undo">↶</button><button class="b g" id="z100">100%</button>
+  </div>
+  <div class="row" id="cols"></div>
+  <div class="row" id="wid"><button class="b" data-w="2">Fein</button><button class="b" data-w="4">Mittel</button><button class="b" data-w="8">Dick</button></div>
+  <div class="row"><button class="b" id="ponly">☝︎ Pencil Only: aus</button></div>
+ </div>
+ <div id="bar" class="g">
+  <button class="b" id="plus" title="Bild">＋</button>
+  <button class="b" id="pen" title="Werkzeuge">🖊</button>
+  <input id="q" placeholder="Ask anything..." enterkeyhint="send" autocomplete="off">
+  <button class="b" id="mic" title="Sprache">🎙</button>
+  <button class="b on" id="send" title="Senden">➤</button>
+ </div>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+<dialog id="dlg">
+ <b>Einstellungen</b><br><br>
+ <label>Gemini API-Key</label>
+ <input id="key" type="password" placeholder="AIza… (bleibt nur in deinem Browser)" autocomplete="off">
+ <div class="row"><button class="b g" id="thm">☾/☀ Dunkel/Hell</button><button class="b on" id="ok">Fertig</button></div>
+ <div class="row" style="margin-top:12px"><button class="b g" id="pt">🆓 Gratis-KI verbinden (Puter)</button></div>
+ <p style="color:var(--mut);font-size:12px;margin:10px 0 0">Ohne Key nutzt Knowie die Gratis-KI über Puter (kostenloses Puter-Konto, Login-Fenster beim ersten Mal). Bekannte Themen löst der Offline-Solver sofort.</p>
+</dialog>
+
+<!-- Zusatzbereich: Das ursprüngliche Whiteboard bleibt darunter vollständig erhalten. -->
+<section id="learnPanel" class="g" aria-label="Knowie Lernstudio">
+ <div class="learn-head">
+  <div><h2>✦ Knowie Lernstudio</h2><p>KI-Tutor, Lernmaterial, NoteGenius und Organisation</p></div>
+  <button class="b" id="learnClose" aria-label="Lernstudio schließen">✕</button>
+ </div>
+ <nav id="learnTabs" aria-label="Lernstudio-Bereiche">
+  <button class="learn-tab active" data-view="tutor">📸 KI-Tutor</button>
+  <button class="learn-tab" data-view="material">📚 Lernmaterial</button>
+  <button class="learn-tab" data-view="chat">💬 KI-Chat</button>
+  <button class="learn-tab" data-view="essay">✍️ Aufsatz</button>
+  <button class="learn-tab" data-view="notes">🪄 NoteGenius</button>
+  <button class="learn-tab" data-view="sheet">📝 Lernzettel</button>
+  <button class="learn-tab" data-view="cards">🃏 Karteikarten</button>
+  <button class="learn-tab" data-view="organize">📁 Organisation</button>
+ </nav>
+ <div id="learnBody">
+  <section class="learn-view active" id="view-tutor">
+   <div class="learn-grid">
+    <div class="learn-card">
+     <h3>Knowie, dein KI-Tutor</h3>
+     <p>Fotografiere eine Hausaufgabe oder lade ein Bild hoch. Knowie erklärt den Lösungsweg verständlich und Schritt für Schritt.</p>
+     <label class="learn-label" for="tutorPhoto">Foto der Aufgabe</label><input class="learn-file" id="tutorPhoto" type="file" accept="image/*">
+     <label class="learn-label" for="tutorQuestion">Was soll erklärt werden?</label><textarea class="learn-textarea" id="tutorQuestion" placeholder="z. B. Erkläre mir die Aufgabe und zeige jeden Rechenschritt."></textarea>
+     <div class="learn-actions"><button class="learn-action primary" id="tutorStart">Aufgabe Schritt für Schritt erklären</button></div>
+    </div>
+    <div class="learn-card">
+     <h3>Auch mit dem Whiteboard</h3>
+     <p>Das ursprüngliche Whiteboard bleibt direkt verfügbar: Nutze weiterhin Foto-Upload, Freihandzeichnen, Text, Radierer, Vorlesen, Schritt-für-Schritt-Animation und Export.</p>
+     <div class="learn-actions"><button class="learn-action" id="backToBoard">Zum Whiteboard</button><button class="learn-action" id="solveBoardFromLearn">Whiteboard-Aufgabe lösen</button></div>
+     <p class="learn-note">Die neuen Lernstudio-Funktionen ergänzen das bestehende Whiteboard, sie ersetzen es nicht.</p>
+    </div>
+    <div class="learn-card full"><h3>Erklärung</h3><div id="tutorResult" class="learn-output"></div></div>
+   </div>
+  </section>
+  <section class="learn-view" id="view-material">
+   <div class="learn-grid">
+    <div class="learn-card">
+     <h3>Lernmaterial aus Dateien oder Videos</h3><p>Lade PDFs, PowerPoint-Dateien, Word-Dateien oder Textnotizen hoch. Du kannst zusätzlich einen öffentlichen YouTube-Link und ein Transkript angeben.</p>
+     <label class="learn-label" for="materialFiles">Dateien (PDF, PPTX, DOCX, TXT, MD oder Bild)</label><input class="learn-file" id="materialFiles" type="file" multiple accept=".pdf,.pptx,.docx,.txt,.md,text/plain,image/*">
+     <label class="learn-label" for="youtubeUrl">YouTube-Link (optional)</label><input class="learn-input" id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=…">
+     <label class="learn-label" for="materialNotes">Zusätzlicher Text / Transkript (optional)</label><textarea class="learn-textarea" id="materialNotes" placeholder="Füge hier ein Transkript, Stichpunkte oder ergänzende Notizen ein."></textarea>
+     <div class="learn-actions"><button class="learn-action primary" id="makeMaterialSummary">Zusammenfassung</button><button class="learn-action" id="makeMaterialQuiz">Quizfragen</button><button class="learn-action" id="makeMaterialCards">Karteikarten</button></div>
+     <p class="learn-note">PDF- und Office-Texte werden im Browser ausgelesen. Für YouTube wird der Link an das gewählte KI-Modell übergeben; der Videoabruf hängt von Modell, Zugriffsrechten und API-Unterstützung ab. Ein eingefügtes Transkript ist die zuverlässigste Grundlage.</p>
+    </div>
+    <div class="learn-card"><h3>Dein Lernmaterial</h3><div id="materialResult" class="learn-output"></div><div id="materialQuiz" class="learn-quiz"></div></div>
+   </div>
+  </section>
+  <section class="learn-view" id="view-chat">
+   <div class="learn-card">
+    <h3>KI-Chatbot</h3><p>Stelle Fragen zu Schulthemen, lass dir Begriffe erklären oder bitte um Beispiele und Lernstrategien.</p>
+    <div id="chatHistory" class="learn-chat"></div>
+    <textarea id="chatQuestion" class="learn-textarea" placeholder="Schreibe deine Frage …"></textarea>
+    <div class="learn-actions"><button class="learn-action primary" id="chatSend">Nachricht senden</button><button class="learn-action" id="chatClear">Chat leeren</button></div>
+   </div>
+  </section>
+  <section class="learn-view" id="view-essay">
+   <div class="learn-grid">
+    <div class="learn-card">
+     <h3>Aufsatzgenerator</h3><p>Erstelle eine Gliederung, Ideen, Argumente oder einen Beispieltext als Schreibhilfe. Überarbeite das Ergebnis mit deinen eigenen Gedanken und Worten.</p>
+     <label class="learn-label" for="essayTopic">Thema / Aufgabenstellung</label><textarea id="essayTopic" class="learn-textarea" placeholder="Beschreibe das Aufsatzthema oder füge die Aufgabenstellung ein."></textarea>
+     <label class="learn-label" for="essayType">Textsorte</label><select id="essayType" class="learn-select"><option>Erörterung</option><option>Argumentation</option><option>Interpretation</option><option>Bericht</option><option>Zusammenfassung</option><option>Freie Auswahl passend zur Aufgabe</option></select>
+     <label class="learn-label" for="essayLevel">Klassenstufe / Niveau (optional)</label><input id="essayLevel" class="learn-input" placeholder="z. B. Klasse 8">
+     <div class="learn-actions"><button class="learn-action primary" id="essayGenerate">Gliederung und Schreibhilfe erstellen</button></div>
+    </div>
+    <div class="learn-card"><h3>Dein Entwurf</h3><div id="essayResult" class="learn-output"></div></div>
+   </div>
+  </section>
+  <section class="learn-view" id="view-notes">
+   <div class="learn-grid">
+    <div class="learn-card">
+     <h3>NoteGenius</h3><p>Wandle hochgeladene Notizen in verständliche Zusammenfassungen, Quizfragen oder Karteikarten um.</p>
+     <label class="learn-label" for="notesFiles">Notizen hochladen (PDF, PPTX, DOCX, TXT, MD oder Bild)</label><input id="notesFiles" class="learn-file" type="file" multiple accept=".pdf,.pptx,.docx,.txt,.md,text/plain,image/*">
+     <label class="learn-label" for="notesText">Oder Notizen hier einfügen</label><textarea id="notesText" class="learn-textarea large" placeholder="Füge deine Mitschrift oder Lernnotizen ein …"></textarea>
+     <div class="learn-actions"><button class="learn-action primary" id="noteSummary">Zusammenfassung erstellen</button><button class="learn-action" id="noteQuiz">Quizfragen erstellen</button><button class="learn-action" id="noteCards">Karteikarten erstellen</button></div>
+    </div>
+    <div class="learn-card"><h3>NoteGenius-Ergebnis</h3><div id="noteResult" class="learn-output"></div><div id="noteQuizArea" class="learn-quiz"></div></div>
+   </div>
+  </section>
+  <section class="learn-view" id="view-sheet">
+   <div class="learn-grid">
+    <div class="learn-card">
+     <h3>Lernzettel-Generator</h3><p>Erstelle aus deinen Notizen oder Unterlagen einen übersichtlichen Lernzettel mit Überschriften, Erklärungen, wichtigen Begriffen und Merksätzen.</p>
+     <label class="learn-label" for="sheetTitle">Thema / Titel (optional)</label><input id="sheetTitle" class="learn-input" placeholder="z. B. Französische Revolution">
+     <label class="learn-label" for="sheetLevel">Klassenstufe (optional)</label><input id="sheetLevel" class="learn-input" placeholder="z. B. Klasse 9">
+     <label class="learn-label" for="sheetFiles">Material hochladen (PDF, PPTX, DOCX, TXT, MD oder Bild)</label><input id="sheetFiles" class="learn-file" type="file" multiple accept=".pdf,.pptx,.docx,.txt,.md,text/plain,image/*">
+     <label class="learn-label" for="sheetNotes">Oder Lernstoff hier einfügen</label><textarea id="sheetNotes" class="learn-textarea large" placeholder="Füge deine Notizen, Mitschrift oder den Unterrichtsstoff ein …"></textarea>
+     <div class="learn-actions"><button class="learn-action primary" id="makeStudySheet">Lernzettel erstellen</button></div>
+     <p class="learn-note">Der Lernzettel stützt sich auf dein Material. Prüfe wichtige Angaben vor der Klassenarbeit noch einmal mit deinen Unterrichtsunterlagen.</p>
+    </div>
+    <div class="learn-card">
+     <h3>Dein Lernzettel</h3><div id="sheetResult" class="learn-output"></div>
+     <div class="learn-actions"><button class="learn-action" id="copyStudySheet">Kopieren</button><button class="learn-action" id="downloadStudySheet">Als TXT speichern</button><button class="learn-action" id="printStudySheet">Drucken / PDF</button></div>
+    </div>
+   </div>
+  </section>
+  <section class="learn-view" id="view-cards">
+   <div class="learn-grid">
+    <div class="learn-card full">
+     <h3>Flashcards & Karteikarten</h3><p>Du kannst Karten jetzt direkt selbst erstellen – auch ganz ohne KI. Mit NoteGenius oder aus Lernmaterial kannst du zusätzlich automatisch Kartensätze erzeugen.</p>
+     <label class="learn-label" for="newDeckTitle">Name des Kartensatzes</label><div class="learn-actions"><input id="newDeckTitle" class="learn-input" style="flex:1;min-width:180px" placeholder="z. B. Englisch – Vokabeln"><button class="learn-action" id="createDeckBtn">＋ Kartensatz erstellen</button></div>
+     <div class="learn-grid" style="margin-top:8px">
+      <div><label class="learn-label" for="newCardQuestion">Vorderseite – Frage / Begriff</label><textarea id="newCardQuestion" class="learn-textarea" placeholder="z. B. Was ist Photosynthese?"></textarea></div>
+      <div><label class="learn-label" for="newCardAnswer">Rückseite – Antwort / Erklärung</label><textarea id="newCardAnswer" class="learn-textarea" placeholder="z. B. Pflanzen stellen mithilfe von Licht aus Wasser und Kohlenstoffdioxid Zucker her."></textarea></div>
+     </div>
+     <div class="learn-actions"><button class="learn-action primary" id="saveManualCard">Karte zum Kartensatz hinzufügen</button><button class="learn-action" id="clearManualCard">Eingaben leeren</button></div>
+     <p class="learn-note">Wähle unten einen Kartensatz aus oder erstelle einen neuen. Wenn noch kein Kartensatz existiert, wird beim Speichern deiner ersten Karte automatisch einer angelegt.</p>
+    </div>
+    <div class="learn-card full">
+     <h3>Karteikarten automatisch aus Text erstellen</h3><p>Füge deinen Lernstoff ein und Knowie erzeugt daraus einen neuen Kartensatz.</p>
+     <label class="learn-label" for="quickCardDeckTitle">Name des neuen Kartensatzes (optional)</label><input id="quickCardDeckTitle" class="learn-input" placeholder="z. B. Biologie – Zellaufbau">
+     <label class="learn-label" for="quickCardSource">Lernstoff</label><textarea id="quickCardSource" class="learn-textarea large" placeholder="Füge deine Notizen oder den Lernstoff hier ein …"></textarea>
+     <div class="learn-actions"><button class="learn-action primary" id="generateQuickCards">KI-Karteikarten erstellen</button></div>
+    </div>
+    <div class="learn-card full">
+     <h3>Deine Kartensätze lernen</h3>
+     <div class="learn-actions"><select id="deckSelect" class="learn-select" style="max-width:360px"><option value="">Noch keine Kartensätze</option></select><button class="learn-action" id="deleteDeck">Kartensatz löschen</button></div>
+     <div id="flashcard" class="learn-flashcard" role="button" tabindex="0">Erstelle zuerst einen Kartensatz und füge Karten hinzu.</div>
+     <div id="cardCounter" class="learn-muted" style="text-align:center;margin-top:8px"></div>
+     <div class="learn-actions" style="justify-content:center"><button class="learn-action" id="cardPrev">← Zurück</button><button class="learn-action primary" id="cardFlip">Karte umdrehen</button><button class="learn-action" id="cardNext">Weiter →</button></div>
+    </div>
+   </div>
+  </section>
+  <section class="learn-view" id="view-organize">
+   <div class="learn-grid">
+    <div class="learn-card">
+     <h3>Lesezeichen & Ordner</h3><p>Speichere wichtige Whiteboards als Lesezeichen und sortiere sie in eigene Ordner.</p>
+     <label class="learn-label" for="bookmarkName">Bezeichnung für das aktuelle Board</label><input id="bookmarkName" class="learn-input" placeholder="z. B. Mathe – Prüfungsvorbereitung">
+     <label class="learn-label" for="bookmarkFolder">Ordner</label><select id="bookmarkFolder" class="learn-select"></select>
+     <div class="learn-actions"><button id="saveBookmark" class="learn-action primary">Aktuelles Board merken</button></div>
+     <label class="learn-label" for="newFolderName">Eigenen Ordner anlegen</label><div class="learn-actions"><input id="newFolderName" class="learn-input" style="flex:1;min-width:140px" placeholder="Ordnername"><button id="addFolder" class="learn-action">＋ Ordner</button></div>
+     <div id="bookmarkList" class="learn-list"></div>
+    </div>
+    <div class="learn-card">
+     <h3>Lerngruppen</h3><p>Lege Lerngruppen für Fächer, Themen und gemeinsame Prüfungsvorbereitung an. Die Gruppenliste wird auf diesem Gerät gespeichert.</p>
+     <label class="learn-label" for="groupName">Name der Lerngruppe</label><input id="groupName" class="learn-input" placeholder="z. B. Bio-Lerngruppe">
+     <label class="learn-label" for="groupTopic">Fach / Prüfungsthema</label><input id="groupTopic" class="learn-input" placeholder="z. B. Zellbiologie – Klassenarbeit">
+     <div class="learn-actions"><button id="addGroup" class="learn-action primary">Lerngruppe erstellen</button></div>
+     <div id="groupList" class="learn-list"></div>
+     <p class="learn-note">Die Lerngruppen werden lokal organisiert; eine geräteübergreifende gemeinsame Zusammenarbeit benötigt einen zusätzlichen Online-Dienst.</p>
+    </div>
+   </div>
+  </section>
+ </div>
+</section>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s),LS=localStorage,DOC=document.documentElement;
+const S={items:[],cam:{x:16,y:120,z:1},tool:'pen',color:'auto',w:4,pencil:false,speed:1,sound:true,follow:true,paused:false,playing:false,key:'',boards:[],cur:null,run:0,focus:null,last:null};
+const ld=(k,d)=>{try{const v=JSON.parse(LS.getItem(k));return v==null?d:v}catch(e){return d}};
+const toast=(m,ms=2800)=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',ms)};
+const dk=()=>DOC.classList.contains('dark'),bg=()=>dk()?'#14171c':'#f6f3ea',col=c=>c==='auto'?(dk()?'#f4f1e8':'#1c1c1e'):c;
+const FONT='"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive';
+const cv=$('#cv'),ctx=cv.getContext('2d');let dirty=1,dpr=1;
+function rs(){dpr=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;dirty=1}
+addEventListener('resize',rs);
+addEventListener('error',e=>toast('Fehler: '+(e.message||'unbekannt')));
+addEventListener('unhandledrejection',e=>console.warn(e.reason));
+['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
+/* ---------- Zeichnen ---------- */
+function paint(c,items){c.lineCap=c.lineJoin='round';for(const it of items){
+ if(it.k==='img'){if(it.el&&it.el.complete&&it.el.naturalWidth)c.drawImage(it.el,it.x,it.y,it.w,it.h);continue}
+ if(it.prog===0)continue;
+ if(it.k==='text'){c.fillStyle=col(it.c);c.font=it.size+'px '+FONT;c.textBaseline='top';c.fillText(it.s.slice(0,Math.ceil(it.s.length*(it.prog??1))),it.x,it.y);continue}
+ const p=it.pts,n=Math.min(p.length,Math.max(2,Math.ceil(p.length*(it.prog??1))));
+ c.strokeStyle=col(it.c);c.lineWidth=it.w;c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let i=1;i<n;i++)c.lineTo(p[i][0],p[i][1]);if(p.length===1)c.lineTo(p[0][0]+.1,p[0][1]);c.stroke()}}
+function loop(){
+ if(S.focus&&S.follow&&!S.paused){const z=S.cam.z;S.cam.x+=(innerWidth/2-S.focus[0]*z-S.cam.x)*.08;S.cam.y+=(innerHeight*.45-S.focus[1]*z-S.cam.y)*.08;dirty=1}
+ if(dirty){dirty=0;const {x,y,z}=S.cam;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=bg();ctx.fillRect(0,0,innerWidth,innerHeight);
+  const st=40*z;if(st>9){ctx.strokeStyle=dk()?'rgba(140,175,255,.16)':'rgba(50,100,210,.25)';ctx.lineWidth=1;ctx.beginPath();for(let i=((x%st)+st)%st;i<innerWidth;i+=st){const r=Math.round(i)+.5;ctx.moveTo(r,0);ctx.lineTo(r,innerHeight)}for(let j=((y%st)+st)%st;j<innerHeight;j+=st){const r=Math.round(j)+.5;ctx.moveTo(0,r);ctx.lineTo(innerWidth,r)}ctx.stroke()}
+  ctx.setTransform(dpr*z,0,0,dpr*z,dpr*x,dpr*y);paint(ctx,S.items)}
+ requestAnimationFrame(loop)}
+function bounds(){let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;const a=(x,y)=>{x1=Math.min(x1,x);y1=Math.min(y1,y);x2=Math.max(x2,x);y2=Math.max(y2,y)};
+ for(const i of S.items){if(i.k==='path')i.pts.forEach(p=>a(p[0],p[1]));else if(i.k==='text'){a(i.x,i.y);a(i.x+i.s.length*i.size*.55,i.y+i.size*1.3)}else{a(i.x,i.y);a(i.x+i.w,i.y+i.h)}}
+ return S.items.length?{x1,y1,x2,y2}:{x1:0,y1:0,x2:0,y2:0}}
+function snap(mime='image/jpeg',q=.8,maxd=1600){if(!S.items.length)return null;const b=bounds(),pad=40,w=b.x2-b.x1+pad*2,h=b.y2-b.y1+pad*2,k=Math.min(2,maxd/Math.max(w,h));
+ const c=document.createElement('canvas');c.width=Math.ceil(w*k);c.height=Math.ceil(h*k);const x=c.getContext('2d');x.fillStyle=bg();x.fillRect(0,0,c.width,c.height);x.setTransform(k,0,0,k,(pad-b.x1)*k,(pad-b.y1)*k);paint(x,S.items);return c.toDataURL(mime,q)}
+/* ---------- Boards ---------- */
+let st_;const save=()=>{clearTimeout(st_);st_=setTimeout(doSave,400)};
+function doSave(){try{const b=S.cur;b.items=S.items.map(i=>i.k==='img'?{k:'img',src:i.src,x:i.x,y:i.y,w:i.w,h:i.h}:i);b.ts=Date.now();LS.setItem('knowie.boards',JSON.stringify(S.boards));renderList()}catch(e){toast('Speicher voll – Board nicht gespeichert')}}
+const hyd=i=>{if(i.k==='img'){i.el=new Image();i.el.onload=()=>dirty=1;i.el.src=i.src}return i};
+function openBoard(b){S.cur=b;S.items=(b.items||[]).map(hyd);S.stopAll();$('#brd').textContent=b.title+' ▾';LS.setItem('knowie.cur',b.id);dirty=1;renderList()}
+function newBoard(){const b={id:Date.now(),title:'Board '+(S.boards.length+1),items:[],ts:Date.now()};S.boards.unshift(b);openBoard(b);doSave();$('#dr').classList.remove('open')}
+function renderList(){const q=$('#sq').value.toLowerCase(),l=$('#bl');l.innerHTML='';S.boards.filter(b=>b.title.toLowerCase().includes(q)).forEach(b=>{const d=document.createElement('div');d.className='bi'+(b===S.cur?' on':'');d.innerHTML='<span></span><small>'+new Date(b.ts).toLocaleDateString('de-DE')+'</small><button class="b" style="min-width:30px;padding:4px">✕</button>';d.firstChild.textContent=b.title;
+ d.onclick=e=>{if(e.target.tagName==='BUTTON'){if(confirm('Board löschen?')){S.boards=S.boards.filter(x=>x!==b);if(!S.boards.length)return newBoard();if(b===S.cur)openBoard(S.boards[0]);doSave()}}else{openBoard(b);$('#dr').classList.remove('open')}};l.appendChild(d)})}
+$('#sq').oninput=renderList;$('#nb').onclick=newBoard;
+$('#brd').onclick=()=>$('#dr').classList.toggle('open');
+const fname=()=>(S.cur.title||'knowie').replace(/[^\w\-äöüÄÖÜß ]/g,'_');
+$('#png').onclick=()=>{const d=snap('image/png',1,2400);if(!d)return toast('Tafel ist leer');const a=document.createElement('a');a.href=d;a.download=fname()+'.png';a.click()};
+$('#pdf').onclick=async()=>{const d=snap('image/png',1,2400);if(!d)return toast('Tafel ist leer');
+ try{if(!window.jspdf)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+ const im=new Image();im.src=d;await im.decode();const w=im.width,h=im.height,p=new window.jspdf.jsPDF({orientation:w>h?'l':'p',unit:'px',format:[w,h]});p.addImage(d,'PNG',0,0,w,h);p.save(fname()+'.pdf')}catch(e){toast('PDF-Export fehlgeschlagen (offline?)')}};
+/* ---------- Eingabe: Pointer, Pencil Only ---------- */
+const P=new Map();let cur=null,mode=null,g=null,tw=null,hinted=0;
+const W=(x,y)=>[(x-S.cam.x)/S.cam.z,(y-S.cam.y)/S.cam.z];
+const canDraw=e=>e.pointerType==='pen'||(e.pointerType==='touch'&&!S.pencil)||(e.pointerType==='mouse'&&(!S.pencil||e.shiftKey));
+function erase(w){const r=16/S.cam.z,n=S.items.length;S.items=S.items.filter(i=>{if(i.k==='path')return !i.pts.some(p=>Math.hypot(p[0]-w[0],p[1]-w[1])<r);if(i.k==='text')return !(w[0]>i.x-r&&w[0]<i.x+i.s.length*i.size*.55+r&&w[1]>i.y-r&&w[1]<i.y+i.size*1.3+r);return !(w[0]>i.x&&w[0]<i.x+i.w&&w[1]>i.y&&w[1]<i.y+i.h)});if(S.items.length!==n){dirty=1;save()}}
+function startG(){mode='g';const [a,b]=[...P.values()];g={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:S.cam.z,wp:W((a.x+b.x)/2,(a.y+b.y)/2)}}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});closePop();S.focus=null;
+ if(P.size>=2){if(cur&&mode==='draw'){S.items.splice(S.items.indexOf(cur),1);cur=null}startG();return}
+ if(canDraw(e)){const w=W(e.clientX,e.clientY);
+  if(S.tool==='pen'){mode='draw';cur={k:'path',pts:[w],c:S.color,w:S.w};S.items.push(cur);dirty=1}
+  else if(S.tool==='eraser'){mode='erase';erase(w)}else{mode='text';tw=w}}
+ else{mode='pan';if(e.pointerType==='mouse'&&S.pencil&&!hinted){hinted=1;toast('Pencil Only: Maus verschiebt die Tafel – mit gedrückter Shift-Taste simulierst du den Stift.',4500)}
+  else if(e.pointerType==='touch'&&S.pencil&&!hinted){hinted=1;toast('Pencil Only: Finger verschiebt/zoomt, nur der Stift zeichnet.')}}});
+cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+ if(mode==='g'&&P.size>=2){const [a,b]=[...P.values()],z=Math.max(.2,Math.min(4,g.z*Math.hypot(a.x-b.x,a.y-b.y)/g.d));S.cam.z=z;S.cam.x=(a.x+b.x)/2-g.wp[0]*z;S.cam.y=(a.y+b.y)/2-g.wp[1]*z;dirty=1}
+ else if(mode==='pan'){S.cam.x+=dx;S.cam.y+=dy;dirty=1}
+ else if(mode==='draw'&&cur){const w=W(e.clientX,e.clientY),l=cur.pts[cur.pts.length-1];if(Math.hypot(w[0]-l[0],w[1]-l[1])*S.cam.z>1.5){cur.pts.push(w);dirty=1}}
+ else if(mode==='erase')erase(W(e.clientX,e.clientY))});
+const pend=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);
+ if(mode==='text'&&P.size===0&&e.type==='pointerup'){const s=prompt('Text:');if(s){S.items.push({k:'text',x:tw[0],y:tw[1],s,c:S.color,size:Math.round(18+S.w*4)});dirty=1;save()}}
+ if(mode==='draw'&&cur)save();
+ if(P.size<2)g=null;if(mode==='g'&&P.size===1)mode='pan';if(P.size===0){mode=null;cur=null}};
+cv.addEventListener('pointerup',pend);cv.addEventListener('pointercancel',pend);
+cv.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey){const w=W(e.clientX,e.clientY),z=Math.max(.2,Math.min(4,S.cam.z*Math.exp(-e.deltaY*.01)));S.cam.z=z;S.cam.x=e.clientX-w[0]*z;S.cam.y=e.clientY-w[1]*z}else{S.cam.x-=e.deltaX;S.cam.y-=e.deltaY}dirty=1},{passive:false});
+/* ---------- Bilder ---------- */
+function addImg(f){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ const src=c.toDataURL('image/jpeg',.82),w=Math.min(420,c.width),h=w*c.height/c.width,p=W(innerWidth/2,innerHeight/2),it={k:'img',src,x:p[0]-w/2,y:p[1]-h/2,w,h};S.items.push(hyd(it));dirty=1;save()};im.src=r.result};r.readAsDataURL(f)}
+$('#plus').onclick=()=>$('#file').click();$('#file').onchange=e=>{if(e.target.files[0])addImg(e.target.files[0]);e.target.value=''};
+addEventListener('paste',e=>{for(const i of e.clipboardData?.items||[])if(i.type.startsWith('image/')){addImg(i.getAsFile());break}});
+/* ---------- Werkzeug-Popover ---------- */
+const closePop=()=>$('#pop').classList.remove('open');
+$('#pen').onclick=()=>$('#pop').classList.toggle('open');
+['auto','#ffd54a','#5ac8fa','#34c759','#ff6b6b','#c58bff'].forEach(c=>{const d=document.createElement('div');d.className='sw'+(c==='auto'?' auto':'');d.dataset.c=c;if(c!=='auto')d.style.background=c;d.onclick=()=>{S.color=c;ui()};$('#cols').appendChild(d)});
+$('#tools').onclick=e=>{const t=e.target.dataset?.t;if(t){S.tool=t;ui()}};
+$('#wid').onclick=e=>{const w=e.target.dataset?.w;if(w){S.w=+w;ui()}};
+$('#undo').onclick=()=>{S.items.pop();dirty=1;save()};
+$('#z100').onclick=()=>{Object.assign(S.cam,{x:16,y:120,z:1});dirty=1};
+$('#ponly').onclick=()=>{S.pencil=!S.pencil;ui();setS();toast(S.pencil?'Pencil Only an: nur der Stift zeichnet, Finger verschiebt/zoomt':'Pencil Only aus: auch Finger zeichnen')};
+/* ---------- Offline-Solver ---------- */
+const tx=(x,y,text,color='auto',size=30)=>({type:'text',x,y,text,color,size}),ln=(x1,y1,x2,y2,color='auto')=>({type:'line',x1,y1,x2,y2,color}),rc=(x,y,w,h,color='auto')=>({type:'rect',x,y,w,h,color}),ci=(x,y,r,color='auto')=>({type:'circle',x,y,r,color}),cu=(pts,color='auto')=>({type:'curve',pts,color});
+const fm=n=>String(+(+n).toFixed(3)).replace('.',',').replace('-','−');
+const co=m=>m?(/^\+?$/.test(m[1])?1:m[1]==='-'?-1:parseFloat(m[1])):0;
+const binom=()=>({title:'Binomische Formeln',steps:[
+{speech:'Binomische Formeln helfen dir, Klammern mit zwei Summanden schnell auszumultiplizieren. Es gibt drei davon.',draw:[tx(40,20,'Binomische Formeln','#ffd54a',44),ln(40,76,520,76,'#ffd54a')]},
+{speech:'Die erste binomische Formel: a plus b in Klammern zum Quadrat ergibt a Quadrat plus zwei a b plus b Quadrat. Im Bild siehst du ein großes Quadrat mit Seite a plus b. Es besteht aus einem Quadrat a mal a, einem Quadrat b mal b und zwei gleichen Rechtecken a mal b.',draw:[tx(40,110,'1.  (a + b)² = a² + 2ab + b²','#5ac8fa',34),rc(40,170,220,220),ln(190,170,190,390),ln(40,320,260,320),tx(95,230,'a²','auto',30),tx(200,230,'ab','auto',24),tx(95,340,'ab','auto',24),tx(200,340,'b²','auto',24)]},
+{speech:'Die zweite binomische Formel: a minus b zum Quadrat ergibt a Quadrat minus zwei a b plus b Quadrat. Achtung: Das Plus vor b Quadrat bleibt, weil minus mal minus plus ergibt.',draw:[tx(40,430,'2.  (a − b)² = a² − 2ab + b²','#34c759',34)]},
+{speech:'Die dritte binomische Formel: a plus b mal a minus b ergibt a Quadrat minus b Quadrat. Hier fällt der Mittelterm weg, weil sich plus a b und minus a b aufheben.',draw:[tx(40,500,'3.  (a + b)(a − b) = a² − b²','#ff6b6b',34)]},
+{speech:'Jetzt Beispiele. Erstens: x plus 3 zum Quadrat ist x Quadrat plus 6 x plus 9. Zweitens: 2 x minus 5 zum Quadrat ist 4 x Quadrat minus 20 x plus 25. Drittens: x plus 4 mal x minus 4 ist x Quadrat minus 16.',draw:[tx(40,580,'Beispiele','#ffd54a',36),ln(40,630,260,630,'#ffd54a'),tx(40,650,'(x + 3)² = x² + 6x + 9'),tx(40,700,'(2x − 5)² = 4x² − 20x + 25'),tx(40,750,'(x + 4)(x − 4) = x² − 16')]},
+{speech:'Merke dir: Bei der ersten und zweiten Formel gibt es einen Mittelterm, bei der dritten nicht.',draw:[tx(50,815,'Merke: 3. Formel hat keinen Mittelterm!','#ffd54a',28),rc(30,805,560,56,'#ffd54a')]}]});
+const linear=(a,b,c)=>{const x=(c-b)/a,A=a===1?'':fm(a);return{title:'Lineare Gleichung lösen',steps:[
+{speech:'Wir lösen eine lineare Gleichung. Das Ziel ist, x allein auf eine Seite zu bringen.',draw:[tx(40,20,'Lineare Gleichung','#ffd54a',40),tx(40,100,`${A}x ${b?(b<0?'−':'+')+' '+fm(Math.abs(b)):''} = ${fm(c)}`,'#5ac8fa',44)]},
+...(b?[{speech:`Zuerst ${b<0?'addieren':'subtrahieren'} wir ${fm(Math.abs(b))} auf beiden Seiten.`,draw:[tx(40,180,`| ${b<0?'+':'−'} ${fm(Math.abs(b))}`,'#ff6b6b',34),tx(40,240,`${A}x = ${fm(c-b)}`,'auto',40)]}]:[]),
+...(a!==1?[{speech:`Dann teilen wir beide Seiten durch ${fm(a)}.`,draw:[tx(40,320,`| : ${fm(a)}`,'#ff6b6b',34)]}]:[]),
+{speech:`Das Ergebnis lautet x gleich ${fm(x)}.`,draw:[tx(40,380,`x = ${fm(x)}`,'#34c759',48),rc(30,372,260,70,'#34c759')]},
+{speech:'Zur Kontrolle machen wir die Probe: Wir setzen das Ergebnis in die Gleichung ein.',draw:[tx(40,480,'Probe:','#ffd54a',34),tx(40,530,`${fm(a)} · ${fm(x)} ${b<0?'−':'+'} ${fm(Math.abs(b))} = ${fm(a*x+b)}  ✓`,'auto',34)]}]}};
+const quad=(a,b,c)=>{const f=x=>a*x*x+b*x+c,O=[720,330],u=34,t=(v,s)=>v?(v>0?' + ':' − ')+(Math.abs(v)===1&&s?'':fm(Math.abs(v)))+s:'';
+ const fx='f(x) = '+(a===1?'':a===-1?'−':fm(a))+'x²'+t(b,'x')+t(c,'').replace(/^( [+−] )1?$/,'$1'+fm(Math.abs(c)));
+ const xv=-b/(2*a),yv=f(xv),D=b*b-4*a*c,pts=[];for(let x=-6;x<=6.01;x+=.1){const y=f(x);if(Math.abs(y)<=7)pts.push([O[0]+x*u,O[1]-y*u])}
+ const rt=[];if(D>=0){const s=Math.sqrt(D);rt.push((-b+s)/(2*a));if(D>0)rt.push((-b-s)/(2*a))}
+ return{title:'Quadratische Funktion',steps:[
+ {speech:`Wir betrachten die quadratische Funktion ${fx.replace('²',' Quadrat')}. Ihr Graph ist eine Parabel, nach ${a>0?'oben':'unten'} geöffnet.`,draw:[tx(40,20,'Quadratische Funktion','#ffd54a',40),tx(40,90,fx,'#5ac8fa',38)]},
+ {speech:'Zuerst zeichnen wir das Koordinatensystem.',draw:[ln(O[0]-215,O[1],O[0]+215,O[1]),ln(O[0],O[1]+245,O[0],O[1]-245),tx(O[0]+195,O[1]+8,'x','auto',22),tx(O[0]+10,O[1]-245,'y','auto',22)]},
+ {speech:'Wir berechnen eine Wertetabelle für einige x-Werte.',draw:[-2,-1,0,1,2].map((x,i)=>tx(40,160+i*50,`x = ${x}  →  f(x) = ${fm(f(x))}`,'auto',28))},
+ {speech:'Jetzt verbinden wir die Punkte zur Parabel.',draw:pts.length>1?[cu(pts,'#34c759')]:[]},
+ {speech:`Der Scheitelpunkt liegt bei x gleich ${fm(xv)} und y gleich ${fm(yv)}.`,draw:[tx(40,430,`Scheitel S(${fm(xv)} | ${fm(yv)})`,'#ff6b6b',30),...(Math.abs(xv)<=6&&Math.abs(yv)<=7?[ci(O[0]+xv*u,O[1]-yv*u,7,'#ff6b6b')]:[])]},
+ {speech:rt.length?`Die Nullstellen sind ${rt.map(fm).join(' und ')}.`:'Es gibt keine Nullstellen, denn die Diskriminante ist negativ.',draw:[tx(40,490,rt.length?'Nullstellen: '+rt.map((r,i)=>`x${i?'₂':'₁'} = ${fm(r)}`).join(',  '):'Keine Nullstellen (D < 0)','#ffd54a',30),...rt.filter(r=>Math.abs(r)<=6).map(r=>ci(O[0]+r*u,O[1],7,'#ffd54a'))]}]}};
+const photo=()=>{const rays=[];for(let i=0;i<8;i++){const q=i*Math.PI/4;rays.push(ln(120+70*Math.cos(q),170+70*Math.sin(q),120+95*Math.cos(q),170+95*Math.sin(q),'#ffd54a'))}
+ return{title:'Fotosynthese',steps:[
+ {speech:'Bei der Fotosynthese stellen Pflanzen aus Licht, Wasser und Kohlenstoffdioxid Traubenzucker und Sauerstoff her.',draw:[tx(40,20,'Fotosynthese','#34c759',44),ln(40,76,380,76,'#34c759')]},
+ {speech:'Die Sonne liefert die Energie in Form von Licht.',draw:[ci(120,170,50,'#ffd54a'),...rays,ln(190,210,400,275,'#ffd54a'),tx(240,200,'Licht','#ffd54a',28)]},
+ {speech:'Das Blatt enthält Chloroplasten mit dem grünen Farbstoff Chlorophyll. Dort läuft die Fotosynthese ab.',draw:[cu([[420,300],[500,240],[620,235],[720,290],[640,360],[520,365],[420,300]],'#34c759'),ln(430,300,690,292,'#34c759')]},
+ {speech:'Kohlenstoffdioxid wird aus der Luft aufgenommen, Wasser kommt über die Wurzeln, und Sauerstoff wird abgegeben.',draw:[tx(450,120,'CO₂','#ff6b6b',32),ln(500,165,520,230,'#ff6b6b'),tx(440,430,'H₂O','#5ac8fa',32),ln(500,425,520,370,'#5ac8fa'),tx(740,150,'O₂','#34c759',32),ln(700,235,745,190,'#34c759')]},
+ {speech:'Als Gleichung: 6 Kohlenstoffdioxid plus 6 Wasser plus Licht ergibt Glucose plus 6 Sauerstoff.',draw:[tx(40,520,'6 CO₂ + 6 H₂O + Licht → C₆H₁₂O₆ + 6 O₂','auto',32),rc(30,510,760,56,'#ffd54a')]},
+ {speech:'Die Glucose dient der Pflanze als Energiespeicher und Baustoff.',draw:[tx(40,610,'Glucose = Energiespeicher der Pflanze','#34c759',28)]}]}};
+const generic=q=>({title:q.slice(0,40),steps:[
+ {speech:`Wir schauen uns das Thema ${q} an.`,draw:[tx(40,20,q.slice(0,34),'#ffd54a',42),ln(40,76,500,76,'#ffd54a')]},
+ {speech:'Für ausführliche Erklärungen zu beliebigen Themen brauchst du in den Einstellungen einen Gemini API-Key. Offline kann ich Binomische Formeln, lineare Gleichungen, Parabeln und Fotosynthese erklären.',draw:[tx(40,120,'Offline-Themen:','#5ac8fa',32),tx(40,170,'• Binomische Formeln','auto',28),tx(40,215,'• Gleichungen wie 3x − 5 = 10','auto',28),tx(40,260,'• Parabeln wie f(x) = x² − 4','auto',28),tx(40,305,'• Fotosynthese','auto',28)]}]});
+function localSolve(q,strict){const s=q.toLowerCase().replace(/\s/g,'').replace(/[−–]/g,'-').replace(/²/g,'^2').replace(/,/g,'.').replace(/[·*]/g,'');
+ if(/binom/.test(s))return binom();if(/foto|photosyn/.test(s))return photo();
+ if(/x\^2/.test(s)){const rhs=s.split('=').pop(),a=co(rhs.match(/([+-]?\d*\.?\d*)x\^2/)),r2=rhs.replace(/[+-]?\d*\.?\d*x\^2/,''),b=co(r2.match(/([+-]?\d*\.?\d*)x/)),r3=r2.replace(/[+-]?\d*\.?\d*x/,'');if(a)return quad(a,b,parseFloat(r3)||0)}
+ const m=s.match(/(-?\d*\.?\d*)x([+-]\d+\.?\d*)?=(-?\d+\.?\d*)/);if(m){const a=co([0,m[1]]);if(a)return linear(a,parseFloat(m[2]||0),parseFloat(m[3]))}
+ return strict?null:generic(q)}
+/* ---------- Gemini ---------- */
+const SYS='Du bist Knowie, ein freundlicher Lern-Whiteboard-Tutor. Antworte NUR mit JSON: {"title":string,"steps":[{"speech":string,"draw":[actions]}]}. 4 bis 8 Schritte, jede "speech" sind 1-3 deutsche Sätze zum Vorlesen (ohne Sonderzeichen oder Formelsymbole, Formeln ausgesprochen). Zeichenaktionen für die Tafel: Koordinaten x 0-1000, y beginnt bei 0 und geht nach unten (insgesamt max. 1400); Schritte nacheinander ohne Überlappung anordnen. Typen: {"type":"text","x","y","text","color","size"(24-44)}, {"type":"rect","x","y","w","h","color"}, {"type":"line","x1","y1","x2","y2","color"}, {"type":"circle","x","y","r","color"}, {"type":"curve","pts":[[x,y],...],"color"}. Farben: "auto","#ffd54a","#5ac8fa","#34c759","#ff6b6b". Schreibe Formeln als Unicode (², ₂, →, −), niemals LaTeX. Ist ein Bild/eine Tafel beigefügt, analysiere sie und löse bzw. erkläre die Aufgabe Schritt für Schritt. Jeder Schritt hat mindestens eine Zeichenaktion.';
+let pp;const loadPuter=()=>window.puter?Promise.resolve():(pp=pp||new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://js.puter.com/v2/';s.onload=ok;s.onerror=()=>{pp=null;no(new Error('Puter nicht erreichbar'))};document.head.appendChild(s)}));
+async function puterAsk(q,solve){if(!window.puter)await loadPuter();
+ const img=(solve||S.items.some(i=>i.k==='img'))?snap():null,o={model:'google/gemini-2.5-flash',max_tokens:8192};
+ const r=await(img?puter.ai.chat(SYS+'\n\nAufgabe: '+q,img,o):puter.ai.chat([{role:'system',content:SYS},{role:'user',content:q}],o));
+ const c=r&&r.message&&r.message.content,t=typeof r==='string'?r:Array.isArray(c)?c.map(x=>x.text||'').join(''):c||(r&&r.text)||String(r);
+ const m=t.match(/\{[\s\S]*\}/),L=JSON.parse(m?m[0]:t);if(!Array.isArray(L.steps)||!L.steps.length)throw new Error('Antwort unvollständig');return L}
+const MODELS=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.1-flash-lite'];
+async function gemini(q,solve){const parts=[{text:q}];if(solve||S.items.some(i=>i.k==='img')){const d=snap();if(d)parts.push({inlineData:{mimeType:'image/jpeg',data:d.split(',')[1]}})}
+ let r,j,err;for(const m of MODELS){const gc={maxOutputTokens:8192,temperature:.4,responseMimeType:'application/json'};if(m.startsWith('gemini-2.5'))gc.thinkingConfig={thinkingBudget:0};
+  r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts}],generationConfig:gc})});
+  j=await r.json().catch(()=>({}));if(r.ok)break;
+  err=j.error?.message||('HTTP '+r.status);if(![429,404,503].includes(r.status))throw new Error(err)}
+ if(!r.ok)throw new Error('Tageslimit/Fehler bei allen Modellen: '+String(err).slice(0,80));
+ const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').replace(/^\s*```(json)?|```\s*$/g,'').trim();
+ const L=JSON.parse(t);if(!Array.isArray(L.steps)||!L.steps.length)throw new Error('Antwort unvollständig');return L}
+async function ask(q,solve){S.stopAll();toast('Knowie denkt nach…',60000);let L=null;
+ if(S.key){try{L=await gemini(q,solve)}catch(e){toast('Gemini: '+String(e.message).slice(0,90)+' – lokaler Solver',4500)}}
+ else if(solve||!localSolve(q,true)){try{L=await puterAsk(q,solve)}catch(e){toast('Gratis-KI: '+String((e&&(e.message||(e.error&&e.error.message)))||e).slice(0,90)+' – lokaler Solver',4500)}}
+ if(!L){if(solve){const t=S.items.filter(i=>i.k==='text').map(i=>i.s).join(' ');L=t&&localSolve(t,true);if(!L){toast(S.key?'Konnte die Tafel nicht lösen.':'Ohne API-Key kann ich nur getippte Gleichungen/Themen auf der Tafel lösen. Trage einen Gemini-Key ein, um Handschrift und Bilder zu lesen.',5000);return}}else L=localSolve(q)}
+ $('#toast').style.display='none';play(L)}
+/* ---------- Wiedergabe ---------- */
+const gate=async id=>{while(S.paused&&S.run===id)await new Promise(r=>setTimeout(r,100));if(S.run!==id)throw 0};
+async function timer(ms,id){let a=0,l=performance.now();while(a<ms){await new Promise(requestAnimationFrame);await gate(id);const n=performance.now();a+=Math.min(50,n-l);l=n}}
+function say(t,id){const est=Math.max(900,t.length*62)/S.speed;if(!t)return timer(300,id);if(!S.sound||!('speechSynthesis' in window))return timer(est,id);
+ return new Promise(res=>{const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=S.speed;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('de'));if(v)u.voice=v;u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,est*3+3000)})}
+const dens=(p,s=8)=>{const o=[p[0]];for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/s));for(let k=1;k<=n;k++)o.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}return o};
+const colr=c=>/^#[0-9a-f]{3,8}$/i.test(c)?c:'auto';
+function norm(a,oy){if(!a||typeof a!=='object')return null;const N=v=>+v||0,c=colr(a.color),t=a.type;
+ if(t==='text')return{k:'text',x:N(a.x),y:N(a.y)+oy,s:String(a.text??''),c,size:Math.max(14,Math.min(80,+a.size||28)),prog:0};
+ let p;if(t==='line')p=[[N(a.x1),N(a.y1)],[N(a.x2),N(a.y2)]];
+ else if(t==='rect'){const x=N(a.x),y=N(a.y),w=N(a.w),h=N(a.h);p=[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]]}
+ else if(t==='circle'){p=[];for(let i=0;i<=48;i++){const q=i/48*6.2832;p.push([N(a.x)+N(a.r)*Math.cos(q),N(a.y)+N(a.r)*Math.sin(q)])}}
+ else if(t==='curve'&&Array.isArray(a.pts))p=a.pts.filter(Array.isArray).map(q=>[N(q[0]),N(q[1])]);else return null;
+ if(p.length<2)return null;return{k:'path',pts:dens(p).map(q=>[q[0],q[1]+oy]),c,w:3,prog:0}}
+async function anim(it,id){const len=it.k==='text'?it.s.length*45:Math.min(1800,250+it.pts.length*14),dur=Math.max(150,len/S.speed);let a=0,l=performance.now();
+ while(it.prog<1){await new Promise(requestAnimationFrame);await gate(id);const n=performance.now();a+=Math.min(50,n-l);l=n;it.prog=Math.min(1,a/dur);
+  S.focus=it.k==='text'?[it.x+it.s.length*it.size*.27*it.prog,it.y]:it.pts[Math.min(it.pts.length-1,Math.floor(it.pts.length*it.prog))];dirty=1}}
+async function drawAll(list,id){for(const it of list){await gate(id);S.items.push(it);await anim(it,id)}}
+async function play(L){S.stopAll();const id=S.run;S.last=L;S.playing=true;ui();
+ const oy=S.items.length?bounds().y2+90:40;if(!S.items.length)S.cam.z=Math.max(.5,Math.min(1,innerWidth/1000));
+ if(/^Board \d+$/.test(S.cur.title)&&L.title){S.cur.title=String(L.title).slice(0,40);$('#brd').textContent=S.cur.title+' ▾'}
+ try{for(let i=0;i<L.steps.length;i++){const s=L.steps[i]||{};const sb=$('#sub');sb.textContent=`Schritt ${i+1}/${L.steps.length} · ${s.speech||''}`;sb.style.display='block';
+  const acts=(Array.isArray(s.draw)?s.draw:[]).map(a=>norm(a,oy)).filter(Boolean);
+  await Promise.all([say(String(s.speech||''),id),drawAll(acts,id)]);await timer(350,id)}}catch(e){if(e!==0)console.error(e)}
+ if(S.run===id){S.playing=false;S.focus=null;$('#sub').style.display='none';ui();save()}}
+S.stopAll=()=>{S.run++;try{speechSynthesis.cancel()}catch(e){}S.paused=false;S.playing=false;S.focus=null;$('#sub').style.display='none';ui()};
+$('#pl').onclick=()=>{if(S.playing){S.paused=!S.paused;try{speechSynthesis[S.paused?'pause':'resume']()}catch(e){}ui()}else if(S.last)play(S.last);else toast('Stelle Knowie zuerst eine Frage')};
+$('#snd').onclick=()=>{S.sound=!S.sound;if(!S.sound)try{speechSynthesis.cancel()}catch(e){}ui();setS()};
+$('#spd').onclick=()=>{const a=[1,1.25,1.5,.75];S.speed=a[(a.indexOf(S.speed)+1)%4];ui();setS()};
+$('#fol').onclick=()=>{S.follow=!S.follow;ui();setS()};
+/* ---------- Senden, Mikro, Chips ---------- */
+function send(){const q=$('#q').value.trim();if(!q)return;$('#q').value='';$('#q').blur();ask(q,false)}
+$('#send').onclick=send;$('#q').onkeydown=e=>{if(e.key==='Enter')send()};
+$('#mic').onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return toast('Spracheingabe nicht verfügbar');const r=new R();r.lang='de-DE';r.onresult=e=>{$('#q').value=e.results[0][0].transcript;send()};r.onerror=()=>toast('Mikrofon nicht verfügbar');try{r.start();toast('Ich höre zu…')}catch(e){}};
+[['✨ Tafel lösen',1],['Binomische Formeln'],['2x + 7 = 19'],['Parabel f(x) = x² - 4'],['Fotosynthese']].forEach(([t,s])=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.onclick=()=>s?ask('Löse die Aufgabe auf der Tafel Schritt für Schritt.',true):ask(t,false);$('#chips').appendChild(b)});
+/* ---------- Einstellungen / UI ---------- */
+function setS(){try{LS.setItem('knowie.set',JSON.stringify({dark:dk(),speed:S.speed,sound:S.sound,follow:S.follow,pencil:S.pencil}))}catch(e){}}
+function ui(){$('#pl').textContent=S.playing&&!S.paused?'⏸':'▶';$('#snd').textContent=S.sound?'🔊':'🔇';$('#spd').textContent=S.speed+'x';$('#fol').classList.toggle('on',S.follow);$('#pen').classList.toggle('on',S.pencil);
+ $('#ponly').textContent='☝︎ Pencil Only: '+(S.pencil?'an':'aus');$('#ponly').classList.toggle('on',S.pencil);
+ document.querySelectorAll('#tools [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tool));document.querySelectorAll('#wid [data-w]').forEach(b=>b.classList.toggle('on',+b.dataset.w===S.w));
+ document.querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s.dataset.c===S.color));cv.style.cursor=S.tool==='eraser'?'cell':S.tool==='text'?'text':'crosshair'}
+$('#set').onclick=()=>{$('#key').value=S.key;$('#dlg').showModal()};
+$('#ok').onclick=()=>{S.key=$('#key').value.trim();try{LS.setItem('knowie.key',S.key)}catch(e){}$('#dlg').close();toast(S.key?'API-Key gespeichert (nur lokal)':'Kein Key: Offline-Solver aktiv')};
+$('#pt').onclick=()=>{loadPuter().then(()=>puter.auth.signIn()).then(()=>toast('Gratis-KI verbunden')).catch(e=>toast('Puter: '+String((e&&e.message)||e).slice(0,80)))};
+$('#thm').onclick=()=>{DOC.classList.toggle('dark');document.querySelector('meta[name=theme-color]').content=bg();dirty=1;setS()};
+
+/* ---------- Lernstudio-Erweiterung ---------- */
+const Study={data:ld('knowie.study',{folders:['Allgemein'],bookmarks:[],groups:[],decks:[],lastSheet:''}),deckId:null,cardIndex:0,flipped:false,chat:[],busy:0};
+Study.data.folders=Array.isArray(Study.data.folders)?Study.data.folders:['Allgemein'];Study.data.bookmarks=Array.isArray(Study.data.bookmarks)?Study.data.bookmarks:[];Study.data.groups=Array.isArray(Study.data.groups)?Study.data.groups:[];Study.data.decks=Array.isArray(Study.data.decks)?Study.data.decks:[];Study.data.lastSheet=String(Study.data.lastSheet||'');
+const studySave=()=>{try{LS.setItem('knowie.study',JSON.stringify(Study.data))}catch(e){toast('Speicher voll – Lernstudio-Daten konnten nicht gespeichert werden.')}};
+const studyText=(id)=>($(id)?.value||'').trim();
+const studySet=(id,v)=>{const el=$(id);if(el)el.textContent=String(v??'')};
+function studyOpen(view='tutor'){$('#dr').classList.remove('open');$('#learnPanel').classList.add('open');studyView(view)}
+function studyClose(){$('#learnPanel').classList.remove('open')}
+function studyView(view){document.querySelectorAll('.learn-view').forEach(x=>x.classList.toggle('active',x.id==='view-'+view));document.querySelectorAll('.learn-tab').forEach(x=>x.classList.toggle('active',x.dataset.view===view));if(view==='cards')renderDecks();if(view==='organize')renderOrganisation();if(view==='sheet')renderStudySheet()}
+function studyBusy(btn,fn){if(Study.busy)return;Study.busy++;if(btn)btn.disabled=true;Promise.resolve().then(fn).catch(e=>{console.error(e);toast('Fehler: '+String(e?.message||e).slice(0,150),5000)}).finally(()=>{Study.busy=Math.max(0,Study.busy-1);if(btn)btn.disabled=false})}
+function fileDataUrl(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=()=>no(new Error('Datei konnte nicht gelesen werden'));r.readAsDataURL(file)})}
+async function loadScriptOnce(src,test){if(test())return;await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error('Bibliothek konnte nicht geladen werden: '+src));document.head.appendChild(sc)})}
+async function readOfficeText(file){await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',()=>!!window.JSZip);const zip=await JSZip.loadAsync(await file.arrayBuffer());let paths=[];
+ if(/\.pptx$/i.test(file.name))paths=Object.keys(zip.files).filter(x=>/^ppt\/slides\/slide\d+\.xml$/i.test(x)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ else if(/\.docx$/i.test(file.name))paths=['word/document.xml','word/footnotes.xml','word/endnotes.xml'].filter(x=>zip.file(x));
+ else throw new Error('Dieses Office-Format wird nicht unterstützt. Bitte PPTX oder DOCX verwenden.');
+ const chunks=[];for(const path of paths){const xml=await zip.file(path).async('text'),doc=new DOMParser().parseFromString(xml,'application/xml');const texts=[...doc.getElementsByTagNameNS('*','t')].map(n=>n.textContent||'').filter(Boolean);if(texts.length)chunks.push(texts.join(' '))}return chunks.join('\n\n');}
+async function readPdfText(file){const pdfjs=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs';const pdf=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const out=[];for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i),content=await page.getTextContent();out.push(content.items.map(x=>x.str||'').join(' '))}return out.join('\n\n')}
+async function extractStudyFiles(inputId){const el=$(inputId),files=[...(el?.files||[])],texts=[],images=[];for(const f of files){if(f.type.startsWith('image/')){images.push(await fileDataUrl(f));continue}if(/\.pdf$/i.test(f.name)){texts.push('['+f.name+']\n'+await readPdfText(f));continue}if(/\.(pptx|docx)$/i.test(f.name)){texts.push('['+f.name+']\n'+await readOfficeText(f));continue}if(/\.(txt|md)$/i.test(f.name)||f.type==='text/plain'){texts.push('['+f.name+']\n'+await f.text());continue}throw new Error('Nicht unterstütztes Dateiformat: '+f.name)}return{text:texts.join('\n\n').slice(0,55000),images}}
+function modelText(r){const c=r&&r.message&&r.message.content;if(typeof r==='string')return r;if(Array.isArray(c))return c.map(x=>x.text||'').join('\n');return c||(r&&r.text)||String(r)}
+async function generalAI(prompt,opts={}){const image=opts.images?.[0]||null,youtube=opts.youtube||'',apiPrompt=youtube?prompt+'\n\nÖffentlicher YouTube-Link zur Analyse: '+youtube:prompt;
+ if(S.key){const tryGemini=async(includeVideo)=>{const parts=[{text:apiPrompt}];if(image){const split=image.split(',');parts.push({inlineData:{mimeType:(split[0].match(/data:([^;]+)/)||[])[1]||'image/jpeg',data:split[1]}})}if(includeVideo&&youtube)parts.push({fileData:{mimeType:'video/mp4',fileUri:youtube}});const models=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.1-flash-lite'];let last='Unbekannter KI-Fehler';for(const model of models){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.key},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{maxOutputTokens:8192,temperature:.4}})});const j=await r.json().catch(()=>({}));if(r.ok){const t=(j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('\n').trim();if(t)return t;last='Die KI hat keinen Text zurückgegeben.'}else{last=j.error?.message||('HTTP '+r.status);if(![429,404,503].includes(r.status))throw new Error(last)}}throw new Error(last)};
+  try{return await tryGemini(!!youtube)}catch(e){if(youtube)return await tryGemini(false).catch(()=>{throw e});throw e}}
+ await loadPuter();if(!window.puter)throw new Error('KI-Verbindung nicht verfügbar. Verbinde Puter in den Einstellungen oder hinterlege einen Gemini API-Key.');const options={model:'google/gemini-2.5-flash',max_tokens:8192};const p=prompt+(youtube?'\n\nYouTube-Link zur Analyse (Zugriff auf den Videoinhalt ist nicht garantiert): '+youtube:'');const r=image?await puter.ai.chat(p,image,options):await puter.ai.chat([{role:'system',content:'Du bist Knowie, ein freundlicher, geduldiger Lernassistent. Erkläre auf Deutsch, strukturiert, korrekt und altersgerecht.'},{role:'user',content:p}],options);return modelText(r)}
+function parseAIJson(text){let t=String(text).replace(/^\s*```(?:json)?/i,'').replace(/```\s*$/,'').trim();try{return JSON.parse(t)}catch{}const c=t.indexOf('{'),d=t.lastIndexOf('}');if(c>=0&&d>c){try{return JSON.parse(t.slice(c,d+1))}catch{}}const a=t.indexOf('['),b=t.lastIndexOf(']');if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch{}}throw new Error('Die KI-Antwort ließ sich nicht als Karteikarten oder Quizfragen lesen. Bitte erneut versuchen.')}
+function renderQuiz(targetId,items){const target=$(targetId);target.replaceChildren();if(!Array.isArray(items)||!items.length){target.textContent='Keine Quizfragen erhalten.';return}items.forEach((q,i)=>{const box=document.createElement('div');box.className='learn-quiz-q';const title=document.createElement('strong');title.textContent=(i+1)+'. '+(q.question||q.frage||'Frage');box.appendChild(title);const opts=Array.isArray(q.options)?q.options:(Array.isArray(q.choices)?q.choices:[]);opts.forEach((v,j)=>{const label=document.createElement('label'),radio=document.createElement('input');radio.type='radio';radio.name=targetId+'-'+i;radio.style.marginRight='7px';label.append(radio,document.createTextNode(String(v)));box.appendChild(label)});const details=document.createElement('details'),summary=document.createElement('summary'),answer=document.createElement('p');summary.textContent='Lösung anzeigen';const raw=q.answer??q.antwort??q.correctAnswer??'';answer.textContent='Antwort: '+(typeof raw==='number'&&opts[raw]!=null?opts[raw]:String(raw))+(q.explanation||q.erklaerung?'\n\nErklärung: '+(q.explanation||q.erklaerung):'');details.append(summary,answer);box.appendChild(details);target.appendChild(box)})}
+async function getSource(inputId,textId,includeYT=false){const loaded=await extractStudyFiles(inputId),typed=studyText(textId);const youtube=includeYT?studyText('#youtubeUrl'):'';const text=[loaded.text,typed].filter(Boolean).join('\n\n').slice(0,55000);if(!text&&!loaded.images.length&&!youtube)throw new Error('Bitte lade zuerst eine Datei hoch oder füge Notizen bzw. einen YouTube-Link ein.');return{...loaded,text,youtube}}
+function deckFromAI(raw,title){let arr=Array.isArray(raw)?raw:(raw.cards||raw.flashcards||raw.karten||[]);if(!Array.isArray(arr))arr=[];arr=arr.map(x=>({q:String(x.q||x.question||x.front||x.frage||x.term||'').trim(),a:String(x.a||x.answer||x.back||x.antwort||x.definition||'').trim()})).filter(x=>x.q&&x.a).slice(0,100);if(!arr.length)throw new Error('Es wurden keine vollständigen Karteikarten erkannt. Bitte prüfe deine Notizen und versuche es erneut.');const deck={id:Date.now(),title:(title||'Neuer Kartensatz').slice(0,70),cards:arr,created:Date.now()};Study.data.decks.unshift(deck);Study.deckId=deck.id;Study.cardIndex=0;Study.flipped=false;studySave();renderDecks();return deck}
+async function makeCardsFromSource(source,title){const prompt='Erstelle aus dem folgenden Lernstoff 8 bis 20 präzise Lernkarteikarten für die Prüfungsvorbereitung. Gib ausschließlich gültiges JSON im Format {"cards":[{"q":"Frage oder Begriff","a":"Kurze, fachlich richtige Antwort"}] zurück. Keine Markdown-Codeblöcke. Stoff:\n'+source.text;const raw=await generalAI(prompt,{images:source.images,youtube:source.youtube});const deck=deckFromAI(parseAIJson(raw),title);toast(deck.cards.length+' Karteikarten erstellt.');studyView('cards');return deck}
+async function makeQuizFromSource(source){const prompt='Erstelle aus diesem Lernstoff 6 bis 10 gute Quizfragen für die Prüfungsvorbereitung. Gib ausschließlich gültiges JSON als Array zurück: [{"question":"…","options":["…","…","…","…"],"answer":0,"explanation":"…"}]. answer ist der nullbasierte Index der richtigen Option. Keine Markdown-Codeblöcke. Stoff:\n'+source.text;const raw=await generalAI(prompt,{images:source.images,youtube:source.youtube});return parseAIJson(raw)}
+async function noteAction(kind,btn,sourceIds){studyBusy(btn,async()=>{const src=await getSource(sourceIds[0],sourceIds[1],!!sourceIds[2]);if(kind==='summary'){const r=await generalAI('Fasse den folgenden Lernstoff auf Deutsch übersichtlich mit Überschriften, Kernbegriffen und den wichtigsten Merksätzen zusammen. Bleibe beim bereitgestellten Material und ergänze keine unbelegten Details.\n\n'+src.text,{images:src.images,youtube:src.youtube});studySet(sourceIds[3],r)}else if(kind==='quiz'){const q=await makeQuizFromSource(src);renderQuiz(sourceIds[4],q)}else{await makeCardsFromSource(src,sourceIds[5])}})}
+function createManualDeck(){const title=studyText('#newDeckTitle')||'Neuer Kartensatz';const deck={id:Date.now(),title:title.slice(0,70),cards:[],created:Date.now()};Study.data.decks.unshift(deck);Study.deckId=deck.id;Study.cardIndex=0;Study.flipped=false;studySave();renderDecks();$('#newDeckTitle').value='';toast('Kartensatz „'+deck.title+'“ erstellt.');return deck}
+function saveManualCard(){const q=studyText('#newCardQuestion'),a=studyText('#newCardAnswer');if(!q||!a){toast('Bitte fülle Vorder- und Rückseite der Karte aus.');return}let deck=activeDeck();if(!deck){deck=createManualDeck();if(!deck)return}deck.cards.push({q,a});Study.cardIndex=deck.cards.length-1;Study.flipped=false;studySave();renderDecks();$('#newCardQuestion').value='';$('#newCardAnswer').value='';toast('Karte gespeichert. ('+deck.cards.length+' Karten in „'+deck.title+'“)')}
+async function generateCardsFromTypedText(){const text=studyText('#quickCardSource');if(!text)throw new Error('Füge zuerst Lernstoff ein.');const title=studyText('#quickCardDeckTitle')||'Eigene Lernstoff-Karteikarten';const prompt='Erstelle 8 bis 20 präzise Frage-Antwort-Karteikarten ausschließlich aus dem folgenden Lernstoff. Gib ausschließlich gültiges JSON zurück, genau in dieser Form: {"cards":[{"q":"Frage oder Begriff","a":"Kurze Antwort"}]}. Keine Markdown-Blöcke und keine Einleitung. Lernstoff:\n'+text.slice(0,45000);const raw=await generalAI(prompt);const deck=deckFromAI(parseAIJson(raw),title);toast(deck.cards.length+' Karteikarten erstellt.');studyView('cards')}
+async function generateStudySheet(){const src=await getSource('#sheetFiles','#sheetNotes',false),topic=studyText('#sheetTitle'),level=studyText('#sheetLevel');const prompt='Erstelle einen gut strukturierten, lernfreundlichen Lernzettel auf Deutsch. Thema/Titel: '+(topic||'Leite das Thema aus dem Material ab')+'. Niveau: '+(level||'verständlich und altersgerecht')+'. Nutze ausschließlich die bereitgestellten Unterlagen und kennzeichne ausdrücklich, wenn Informationen fehlen. Aufbau: aussagekräftiger Titel; kurze Themenübersicht; klare Abschnitte mit Überschriften; wichtige Begriffe und Definitionen; zentrale Zusammenhänge in Stichpunkten; Formeln/Daten/Namen nur falls im Material enthalten; Merksätze; typische Prüfungsfragen mit kurzen Antworten; am Ende eine kompakte Wiederholungs-Checkliste. Keine erfundenen Quellen und keine unbelegten Ergänzungen. Schreibe übersichtlich und nicht unnötig lang.\n\nMaterial:\n'+src.text;const result=await generalAI(prompt,{images:src.images});Study.data.lastSheet=result;studySave();renderStudySheet();toast('Dein Lernzettel wurde erstellt.')}
+function renderStudySheet(){const out=$('#sheetResult');if(out)out.textContent=Study.data.lastSheet||''}
+function downloadTextFile(name,text){const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function renderDecks(){const sel=$('#deckSelect'),decks=Study.data.decks;sel.replaceChildren();if(!decks.length){const op=document.createElement('option');op.value='';op.textContent='Noch keine Kartensätze';sel.appendChild(op);Study.deckId=null;studySet('#flashcard','Erstelle einen Kartensatz und füge oben deine erste Karte hinzu – oder erzeuge Karten mit NoteGenius.');studySet('#cardCounter','');return}decks.forEach(d=>{const o=document.createElement('option');o.value=d.id;o.textContent=d.title+' ('+d.cards.length+')';sel.appendChild(o)});if(!decks.some(d=>String(d.id)===String(Study.deckId)))Study.deckId=decks[0].id;sel.value=String(Study.deckId);renderFlashcard()}
+function activeDeck(){return Study.data.decks.find(d=>String(d.id)===String(Study.deckId))||null}
+function renderFlashcard(){const d=activeDeck(),el=$('#flashcard');if(!d||!d.cards.length){el.textContent='Dieser Kartensatz ist noch leer. Füge oben deine erste Karte hinzu.';studySet('#cardCounter','');return}Study.cardIndex=Math.max(0,Math.min(Study.cardIndex,d.cards.length-1));const c=d.cards[Study.cardIndex];el.textContent=Study.flipped?c.a:c.q;studySet('#cardCounter','Karte '+(Study.cardIndex+1)+' von '+d.cards.length+' · '+d.title);el.setAttribute('aria-label',Study.flipped?'Antwortkarte':'Fragekarte')}
+function renderOrganisation(){const folders=Study.data.folders;if(!folders.includes('Allgemein'))folders.unshift('Allgemein');const sel=$('#bookmarkFolder'),old=sel.value;sel.replaceChildren();folders.forEach(f=>{const o=document.createElement('option');o.value=f;o.textContent=f;sel.appendChild(o)});if(folders.includes(old))sel.value=old;const bm=$('#bookmarkList');bm.replaceChildren();Study.data.bookmarks.forEach(b=>{const row=document.createElement('div');row.className='learn-list-item';const label=document.createElement('span');label.textContent='🔖 '+b.title+' · '+b.folder;const open=document.createElement('button');open.className='learn-action';open.textContent='Öffnen';open.onclick=()=>{const board=S.boards.find(x=>String(x.id)===String(b.boardId));if(board){openBoard(board);studyClose()}else toast('Das zugehörige Board ist nicht mehr vorhanden.')};const del=document.createElement('button');del.className='learn-action';del.textContent='✕';del.title='Lesezeichen löschen';del.onclick=()=>{Study.data.bookmarks=Study.data.bookmarks.filter(x=>x.id!==b.id);studySave();renderOrganisation()};row.append(label,open,del);bm.appendChild(row)});const gl=$('#groupList');gl.replaceChildren();Study.data.groups.forEach(g=>{const row=document.createElement('div');row.className='learn-list-item';const label=document.createElement('span');label.textContent='👥 '+g.name+' · '+g.topic;const copy=document.createElement('button');copy.className='learn-action';copy.textContent='Kopieren';copy.onclick=()=>GenUICopy('Lerngruppe: '+g.name+'\nThema: '+g.topic);const del=document.createElement('button');del.className='learn-action';del.textContent='✕';del.onclick=()=>{Study.data.groups=Study.data.groups.filter(x=>x.id!==g.id);studySave();renderOrganisation()};row.append(label,copy,del);gl.appendChild(row)})}
+function GenUICopy(t){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>toast('In die Zwischenablage kopiert.')).catch(()=>toast(t));else toast(t)}
+function initStudy(){
+ $('#learnOpen').onclick=()=>studyOpen('tutor');$('#learnClose').onclick=studyClose;document.querySelectorAll('.learn-tab').forEach(b=>b.onclick=()=>studyView(b.dataset.view));$('#backToBoard').onclick=studyClose;$('#solveBoardFromLearn').onclick=()=>{studyClose();ask('Löse die Aufgabe auf der Tafel Schritt für Schritt.',true)};
+ $('#tutorStart').onclick=()=>studyBusy($('#tutorStart'),async()=>{const f=$('#tutorPhoto').files?.[0];if(!f)throw new Error('Bitte lade ein Foto der Aufgabe hoch.');const image=await fileDataUrl(f),q=studyText('#tutorQuestion')||'Lies die Aufgabe aus dem Foto und erkläre die Lösung Schritt für Schritt. Nenne zuerst, was gegeben und gesucht ist, und begründe jeden Schritt.';const r=await generalAI('Du bist Knowie, ein freundlicher und geduldiger KI-Tutor. Analysiere das Foto der Hausaufgabe. Erkläre auf Deutsch Schritt für Schritt: Aufgabenstellung, Gegebenes/Gesuchtes, passende Methode, jeden Zwischenschritt, Ergebnis und kurze Kontrolle. Schreibe verständlich und erfinde keine unleserlichen Angaben. Zusatzwunsch: '+q,{images:[image]});studySet('#tutorResult',r)});
+ $('#makeMaterialSummary').onclick=()=>noteAction('summary',$('#makeMaterialSummary'),['#materialFiles','#materialNotes',true,'#materialResult']);$('#makeMaterialQuiz').onclick=()=>noteAction('quiz',$('#makeMaterialQuiz'),['#materialFiles','#materialNotes',true,'#materialResult','#materialQuiz']);$('#makeMaterialCards').onclick=()=>noteAction('cards',$('#makeMaterialCards'),['#materialFiles','#materialNotes',true,'#materialResult','#materialQuiz','Lernmaterial-Karteikarten']);
+ $('#noteSummary').onclick=()=>noteAction('summary',$('#noteSummary'),['#notesFiles','#notesText',false,'#noteResult']);$('#noteQuiz').onclick=()=>noteAction('quiz',$('#noteQuiz'),['#notesFiles','#notesText',false,'#noteResult','#noteQuizArea']);$('#noteCards').onclick=()=>noteAction('cards',$('#noteCards'),['#notesFiles','#notesText',false,'#noteResult','#noteQuizArea','NoteGenius-Karteikarten']);
+ $('#makeStudySheet').onclick=()=>studyBusy($('#makeStudySheet'),generateStudySheet);
+ $('#copyStudySheet').onclick=()=>{const t=Study.data.lastSheet;if(!t)return toast('Erstelle zuerst einen Lernzettel.');GenUICopy(t)};
+ $('#downloadStudySheet').onclick=()=>{const t=Study.data.lastSheet;if(!t)return toast('Erstelle zuerst einen Lernzettel.');const n=(studyText('#sheetTitle')||'Knowie-Lernzettel').replace(/[^\w\-äöüÄÖÜß ]/g,'_');downloadTextFile(n+'.txt',t)};
+ $('#printStudySheet').onclick=()=>{const t=Study.data.lastSheet;if(!t)return toast('Erstelle zuerst einen Lernzettel.');const win=window.open('','_blank');if(!win)return toast('Bitte erlaube Pop-ups zum Drucken.');win.document.write('<!doctype html><html lang="de"><meta charset="utf-8"><title>Knowie Lernzettel</title><style>body{font:16px/1.55 Arial,sans-serif;max-width:850px;margin:40px auto;padding:0 24px;color:#111;white-space:pre-wrap}h1{font-size:24px}</style><body></body></html>');win.document.body.textContent=t;win.document.close();win.focus();win.print()};
+ $('#createDeckBtn').onclick=createManualDeck;$('#saveManualCard').onclick=saveManualCard;$('#clearManualCard').onclick=()=>{$('#newCardQuestion').value='';$('#newCardAnswer').value=''};$('#newCardAnswer').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')saveManualCard()});$('#generateQuickCards').onclick=()=>studyBusy($('#generateQuickCards'),generateCardsFromTypedText);
+ $('#chatSend').onclick=()=>studyBusy($('#chatSend'),async()=>{const q=studyText('#chatQuestion');if(!q)throw new Error('Bitte gib eine Frage ein.');Study.chat.push({role:'user',content:q});const context=Study.chat.slice(-10).map(m=>(m.role==='user'?'Schüler':'Knowie')+': '+m.content).join('\n\n');const answer=await generalAI('Führe diesen Lernchat auf Deutsch fort. Erkläre geduldig, altersgerecht und bei Bedarf mit Beispielen. Bisheriger Verlauf:\n'+context+'\n\nAntworte auf die letzte Frage.');Study.chat.push({role:'assistant',content:answer});$('#chatQuestion').value='';renderChat()});$('#chatQuestion').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#chatSend').click()}});$('#chatClear').onclick=()=>{Study.chat=[];renderChat()};
+ $('#essayGenerate').onclick=()=>studyBusy($('#essayGenerate'),async()=>{const topic=studyText('#essayTopic');if(!topic)throw new Error('Bitte gib zuerst ein Thema oder die Aufgabenstellung ein.');const type=studyText('#essayType'),level=studyText('#essayLevel');const r=await generalAI('Hilf beim Schreiben eines schulischen Aufsatzes auf Deutsch. Textsorte: '+type+'. Niveau: '+(level||'verständlich und altersgerecht')+'. Aufgabenstellung: '+topic+'. Erstelle eine sinnvolle Gliederung, zentrale Gedanken und Argumente, passende Beispiele sowie einen möglichen Einstieg und Schluss. Füge bei Bedarf einen kurzen Beispielabschnitt hinzu. Kennzeichne den Text als Schreibhilfe, die eigenständig überarbeitet werden soll. Erfinde keine Quellen.');studySet('#essayResult',r)});
+ $('#deckSelect').onchange=()=>{Study.deckId=$('#deckSelect').value;Study.cardIndex=0;Study.flipped=false;renderFlashcard()};$('#flashcard').onclick=()=>{Study.flipped=!Study.flipped;renderFlashcard()};$('#flashcard').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();Study.flipped=!Study.flipped;renderFlashcard()}};$('#cardFlip').onclick=()=>{Study.flipped=!Study.flipped;renderFlashcard()};$('#cardNext').onclick=()=>{const d=activeDeck();if(d&&d.cards.length){Study.cardIndex=(Study.cardIndex+1)%d.cards.length;Study.flipped=false;renderFlashcard()}};$('#cardPrev').onclick=()=>{const d=activeDeck();if(d&&d.cards.length){Study.cardIndex=(Study.cardIndex-1+d.cards.length)%d.cards.length;Study.flipped=false;renderFlashcard()}};$('#deleteDeck').onclick=()=>{const d=activeDeck();if(!d)return;if(confirm('Kartensatz „'+d.title+'“ löschen?')){Study.data.decks=Study.data.decks.filter(x=>x.id!==d.id);Study.deckId=null;studySave();renderDecks()}};
+ $('#saveBookmark').onclick=()=>{if(!S.cur){toast('Es ist noch kein Whiteboard geöffnet.');return}const title=studyText('#bookmarkName')||S.cur.title,folder=studyText('#bookmarkFolder')||'Allgemein';Study.data.bookmarks.unshift({id:Date.now(),title,folder,boardId:S.cur.id,created:Date.now()});studySave();renderOrganisation();toast('Whiteboard als Lesezeichen gespeichert.')};$('#addFolder').onclick=()=>{const name=studyText('#newFolderName');if(!name)return toast('Bitte einen Ordnernamen eingeben.');if(Study.data.folders.some(x=>x.toLowerCase()===name.toLowerCase()))return toast('Dieser Ordner existiert bereits.');Study.data.folders.push(name);$('#newFolderName').value='';studySave();renderOrganisation()};$('#newFolderName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#addFolder').click()});$('#addGroup').onclick=()=>{const name=studyText('#groupName'),topic=studyText('#groupTopic');if(!name||!topic)return toast('Bitte Gruppenname und Thema eingeben.');Study.data.groups.unshift({id:Date.now(),name,topic,created:Date.now()});$('#groupName').value='';$('#groupTopic').value='';studySave();renderOrganisation();toast('Lerngruppe angelegt.')};
+ $('#newFolderName').setAttribute('autocomplete','off');renderOrganisation();renderDecks();
+}
+function renderChat(){const box=$('#chatHistory');box.replaceChildren();Study.chat.forEach(m=>{const el=document.createElement('div');el.className='learn-chat-msg '+(m.role==='user'?'user':'ai');el.textContent=(m.role==='user'?'Du':'Knowie')+'\n'+m.content;box.appendChild(el)});box.scrollTop=box.scrollHeight}
+
+/* ---------- PWA: Manifest & Icon ---------- */
+(function(){try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');const gr=x.createLinearGradient(0,0,180,180);gr.addColorStop(0,'#7c8cff');gr.addColorStop(1,'#34c759');x.fillStyle=gr;x.fillRect(0,0,180,180);x.fillStyle='#fff';x.font='bold 120px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('K',90,98);
+ const ic=c.toDataURL('image/png');$('#ico').href=ic;
+ const m={name:'Knowie',short_name:'Knowie',display:'standalone',orientation:'any',background_color:'#14171c',theme_color:'#14171c',start_url:location.href.split('#')[0],icons:[{src:ic,sizes:'180x180',type:'image/png'}]};
+ const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));document.head.appendChild(l)}catch(e){}})();
+/* ---------- Start ---------- */
+(function init(){const s=ld('knowie.set',{});if(s.dark===false)DOC.classList.remove('dark');if(s.speed)S.speed=s.speed;if(s.sound===false)S.sound=false;if(s.follow===false)S.follow=false;if(s.pencil)S.pencil=true;
+ try{S.key=LS.getItem('knowie.key')||''}catch(e){}
+ if(!S.key)loadPuter().catch(()=>{});S.boards=ld('knowie.boards',[]);rs();ui();requestAnimationFrame(loop);
+ if(!S.boards.length)newBoard();else{const id=+LS.getItem('knowie.cur');openBoard(S.boards.find(b=>b.id===id)||S.boards[0])}
+ document.querySelector('meta[name=theme-color]').content=bg();
+ if('speechSynthesis' in window)speechSynthesis.getVoices()})();
+initStudy();
+</script>
+</body>
+</html>
